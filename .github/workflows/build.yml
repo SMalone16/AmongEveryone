@@ -1,0 +1,36 @@
+name: Build AmongEveryone
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['dist/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B clean verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AmongEveryone
+          path: target/AmongEveryone.jar
+      - name: Publish compiled JAR and checksum
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p dist
+          cp target/AmongEveryone.jar dist/AmongEveryone.jar
+          (cd dist && sha256sum AmongEveryone.jar > AmongEveryone.jar.sha256)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist
+          if ! git diff --cached --quiet; then git commit -m "Build AmongEveryone 1.0.0"; git push; fi

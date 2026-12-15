@@ -1,0 +1,7 @@
+name: AmongEveryone
+version: 1.0.0
+main: org.pawling.among.AmongEveryone
+api-version: '1.21'
+commands:
+  among:
+    description: Join or leave the ship lobby
